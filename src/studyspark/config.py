@@ -45,7 +45,19 @@ def _truthy(value: str | None, default: bool = False) -> bool:
         return default
     return value.strip().lower() in {"1", "true", "yes", "on", "y", "t"}
 
+def _get_config_value(name: str, default=None):
+    value = os.environ.get(name)
 
+    if value:
+        return value
+
+    try:
+        import streamlit as st
+        return st.secrets.get(name, default)
+    except Exception:
+        return default
+
+    
 @dataclass
 class Settings:
     """Typed runtime configuration."""
@@ -65,14 +77,16 @@ class Settings:
         _load_env()
 
         api_key = (
-            os.environ.get("GEMINI_API_KEY")
-            or os.environ.get("GOOGLE_API_KEY")
+            _get_config_value("GEMINI_API_KEY")
+            or _get_config_value("GOOGLE_API_KEY")
             or None
         )
         if api_key is not None:
             api_key = api_key.strip() or None
 
-        model = os.environ.get("GEMINI_MODEL", "").strip() or "gemini-3.5-flash-lite"
+        model = str(
+            _get_config_value("GEMINI_MODEL", "gemini-3.5-flash-lite")
+        ).strip()
 
         data_dir_raw = os.environ.get("STUDYSPARK_DATA_DIR", "").strip()
         data_dir = Path(data_dir_raw) if data_dir_raw else DEFAULT_DATA_DIR
@@ -90,11 +104,14 @@ class Settings:
         return cls(
             gemini_api_key=api_key,
             gemini_model=model,
-            demo_mode=_truthy(os.environ.get("STUDYSPARK_DEMO_MODE"), default=True),
+            demo_mode=_truthy(
+    str(_get_config_value("STUDYSPARK_DEMO_MODE", "false")),
+    default=False,
+),
             data_dir=data_dir,
             db_path=db_path,
-            user_name=os.environ.get("STUDYSPARK_USER_NAME", "").strip(),
-            log_level=os.environ.get("STUDYSPARK_LOG_LEVEL", "INFO").strip() or "INFO",
+            user_name=_get_config_value("STUDYSPARK_USER_NAME", "").strip(),
+            log_level=_get_config_value("STUDYSPARK_LOG_LEVEL", "INFO").strip() or "INFO",
         )
 
     # ------------------------------------------------------------------
