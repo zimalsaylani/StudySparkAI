@@ -1,0 +1,15 @@
+# StudySpark AI — runtime dependencies
+# Python 3.11+ required
+
+streamlit>=1.36,<2.0
+google-generativeai>=0.7,<2.0
+python-dotenv>=1.0
+PyMuPDF>=1.24          # PDF text extraction (fitz)
+pypdf>=4.0             # pure-Python PDF fallback if PyMuPDF is unavailable
+plotly>=5.20
+pandas>=2.1            # data handling for analytics (optional but bundled)
+pydantic>=2.5
+
+# Testing
+pytest>=8.0
+pytest-mock>=3.12
